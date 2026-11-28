@@ -1,34 +1,9 @@
-functionsDirectory = "C:\\Users\\zar\\Documents\\GitHub\\wristwatch-uz\\netlify\\functions"
-functionsDirectoryOrigin = "config-v1"
-headersOrigin = "config"
-redirectsOrigin = "config"
-plugins = []
-
 [build]
-publish = "C:\\Users\\zar\\Documents\\GitHub\\wristwatch-uz\\dist"
-publishOrigin = "config"
-commandOrigin = "config"
+publish = ".next"
 command = "npm run build"
-functions = "C:\\Users\\zar\\Documents\\GitHub\\wristwatch-uz\\netlify\\functions"
 
   [build.environment]
   NODE_VERSION = "20"
-
-  [build.processing]
-
-    [build.processing.css]
-
-    [build.processing.html]
-
-    [build.processing.images]
-
-    [build.processing.js]
-
-  [build.services]
-
-[functions]
-
-  [functions."*"]
 
 [[headers]]
 for = "/*"
@@ -71,39 +46,3 @@ for = "/seq/*"
 
   [headers.values]
   Cache-Control = "public, max-age=604800"
-
-[[redirects]]
-from = "/sitemap.xml"
-to = "/.netlify/functions/sitemap"
-status = 200
-force = false
-
-  [redirects.query]
-
-  [redirects.conditions]
-
-  [redirects.headers]
-
-[[redirects]]
-from = "/product/:id"
-to = "/.netlify/functions/product-meta?id=:id"
-status = 200
-force = false
-
-  [redirects.query]
-
-  [redirects.conditions]
-
-  [redirects.headers]
-
-[[redirects]]
-from = "/*"
-to = "/index.html"
-status = 200
-force = false
-
-  [redirects.query]
-
-  [redirects.conditions]
-
-  [redirects.headers]
