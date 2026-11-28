@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
+import ScrollWatchStory from "@/components/ScrollWatchStory";
 
 type Product = {
   id: string;
@@ -293,6 +294,8 @@ export default function Home() {
         </div>
         <a className="scroll-cue" href="#catalog"><span /> Pastga aylantiring</a>
       </section>
+
+      <ScrollWatchStory />
 
       <section className="service-strip" aria-label="Xizmatlarimiz">
         <div><span className="service-icon">01</span><p><strong>Did bilan tanlov</strong><span>Har bir model sinchiklab tanlanadi</span></p></div>
