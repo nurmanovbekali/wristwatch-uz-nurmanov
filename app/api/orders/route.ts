@@ -3,6 +3,21 @@ import { createClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
 
+const telegramHtmlEscapes: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+function escapeTelegramHtml(value: string) {
+  return value.replace(
+    /[&<>"']/g,
+    (character) => telegramHtmlEscapes[character],
+  );
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -12,10 +27,8 @@ export async function POST(request: NextRequest) {
     const customerAddress = String(body.customerAddress ?? "").trim();
     const comment = String(body.comment ?? "").trim();
     const productId = String(body.productId ?? "").trim();
-    const productName = String(body.productName ?? "").trim();
-    const productPrice = Number(body.productPrice ?? 0);
 
-    if (!customerName || !customerPhone || !productName) {
+    if (!customerName || !customerPhone || !productId) {
       return NextResponse.json(
         { error: "Ism, telefon va mahsulot majburiy" },
         { status: 400 },
@@ -36,18 +49,15 @@ export async function POST(request: NextRequest) {
       .from("orders")
       .insert([
         {
-          product_id: productId || null,
-          product_name: productName,
-          product_price: productPrice,
+          product_id: productId,
           customer_name: customerName,
           customer_phone: customerPhone,
           customer_region: customerRegion || null,
           customer_address: customerAddress || null,
           comment: comment || null,
-          status: "new",
         },
       ])
-      .select("id")
+      .select("id, product_name, product_price")
       .single();
 
     if (error) {
@@ -59,34 +69,50 @@ export async function POST(request: NextRequest) {
     let telegramSent = false;
 
     if (botToken && chatId) {
+      const productName = escapeTelegramHtml(data.product_name);
+      const productPrice = Number(data.product_price);
       const text = [
         "<b>Yangi buyurtma - WristWatch.uz</b>",
         `\n`,
         `<b>Buyurtma:</b> #${String(data.id).slice(0, 8).toUpperCase()}`,
         `<b>Mahsulot:</b> ${productName}`,
         `<b>Narx:</b> ${productPrice.toLocaleString("uz-UZ")} so'm`,
-        `<b>Mijoz:</b> ${customerName}`,
-        `<b>Telefon:</b> ${customerPhone}`,
-        customerRegion ? `<b>Hudud:</b> ${customerRegion}` : "",
-        customerAddress ? `<b>Manzil:</b> ${customerAddress}` : "",
-        comment ? `<b>Izoh:</b> ${comment}` : "",
+        `<b>Mijoz:</b> ${escapeTelegramHtml(customerName)}`,
+        `<b>Telefon:</b> ${escapeTelegramHtml(customerPhone)}`,
+        customerRegion
+          ? `<b>Hudud:</b> ${escapeTelegramHtml(customerRegion)}`
+          : "",
+        customerAddress
+          ? `<b>Manzil:</b> ${escapeTelegramHtml(customerAddress)}`
+          : "",
+        comment ? `<b>Izoh:</b> ${escapeTelegramHtml(comment)}` : "",
       ]
         .filter(Boolean)
         .join("\n");
 
-      const telegramResponse = await fetch(
-        `https://api.telegram.org/bot${botToken}/sendMessage`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text,
-            parse_mode: "HTML",
-          }),
-        },
-      );
-      telegramSent = telegramResponse.ok;
+      try {
+        const telegramResponse = await fetch(
+          `https://api.telegram.org/bot${botToken}/sendMessage`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: chatId,
+              text,
+              parse_mode: "HTML",
+            }),
+          },
+        );
+        telegramSent = telegramResponse.ok;
+        if (!telegramSent) {
+          console.error(
+            "Telegram notification failed with status:",
+            telegramResponse.status,
+          );
+        }
+      } catch (error) {
+        console.error("Telegram notification request failed:", error);
+      }
     }
 
     return NextResponse.json({ ok: true, id: data.id, telegramSent });

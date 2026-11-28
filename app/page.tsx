@@ -49,8 +49,6 @@ export default function Home() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         productId: selected.id,
-        productName: selected.name_uz,
-        productPrice: selected.price,
         customerName: form.get("name"),
         customerPhone: form.get("phone"),
         customerRegion: form.get("region"),
