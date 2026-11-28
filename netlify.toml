@@ -15,7 +15,6 @@ for = "/*"
   Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
   Strict-Transport-Security = "max-age=31536000; includeSubDomains"
   Cross-Origin-Opener-Policy = "same-origin"
-  Content-Security-Policy = "default-src 'self'; script-src 'self' https://plausible.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self'; font-src 'self' data:; connect-src 'self' https://*.supabase.co https://plausible.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
 [[headers]]
 for = "/admin*"

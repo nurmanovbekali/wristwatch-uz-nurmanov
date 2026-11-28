@@ -49,6 +49,7 @@ export default function Home() {
   const [orderMessage, setOrderMessage] = useState("");
   const [orderSent, setOrderSent] = useState(false);
   const [showOrderForm, setShowOrderForm] = useState(false);
+  const [isMobileVideo, setIsMobileVideo] = useState<boolean | null>(null);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -87,8 +88,16 @@ export default function Home() {
   }, [catalogRefresh]);
 
   useEffect(() => {
+    const mobileViewport = window.matchMedia("(max-width: 700px)");
+    const updateViewport = () => setIsMobileVideo(mobileViewport.matches);
+    updateViewport();
+    mobileViewport.addEventListener("change", updateViewport);
+    return () => mobileViewport.removeEventListener("change", updateViewport);
+  }, []);
+
+  useEffect(() => {
     const video = heroVideoRef.current;
-    if (!video) return;
+    if (!video || isMobileVideo === null) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updateMotionPreference = () => {
@@ -96,6 +105,9 @@ export default function Home() {
         video.pause();
       } else {
         void video.play().catch((playError: unknown) => {
+          if (playError instanceof DOMException && playError.name === "AbortError") {
+            return;
+          }
           console.error("Hero video could not start:", playError);
         });
       }
@@ -104,7 +116,7 @@ export default function Home() {
     updateMotionPreference();
     reducedMotion.addEventListener("change", updateMotionPreference);
     return () => reducedMotion.removeEventListener("change", updateMotionPreference);
-  }, []);
+  }, [isMobileVideo]);
 
   const categories = useMemo(
     () => [
@@ -261,18 +273,27 @@ export default function Home() {
           <div className="hero-orbit hero-orbit-two" />
           <div className="hero-image-frame">
             <video
+              key={isMobileVideo === null ? "initial" : isMobileVideo ? "mobile" : "desktop"}
               ref={heroVideoRef}
               className="hero-product-video"
-              autoPlay
+              src={
+                isMobileVideo === null
+                  ? undefined
+                  : isMobileVideo
+                    ? "/intro-m.mp4"
+                    : "/intro.mp4"
+              }
               muted
               loop
               playsInline
-              preload="metadata"
-              poster="/intro-poster.jpg"
+              preload="none"
+              poster={
+                isMobileVideo
+                  ? "/intro-m-poster.jpg"
+                  : "/intro-poster.jpg"
+              }
               aria-label="Soat mexanizmining sokin, yaqin tasviri"
-            >
-              <source src="/intro.mp4" type="video/mp4" />
-            </video>
+            />
           </div>
           <div className="hero-caption">
             <span className="caption-index">01 / TANLOV</span>

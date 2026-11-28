@@ -6,3 +6,11 @@
 /.next
 /out
 /dist
+
+# Local environment values
+.env
+.env.*
+!.env.example
+
+# TypeScript incremental build state
+*.tsbuildinfo
