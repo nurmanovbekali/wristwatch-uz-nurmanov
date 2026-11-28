@@ -1,56 +1,49 @@
-# NEW MODELL — Landing Page
+# WristWatch.uz
 
-A premium landing page for NEW MODELL, a luxury jewelry CAD, STL, and wax
-design studio based in Tashkent, Uzbekistan.
+WristWatch.uz is a watch catalog and order-management site built with Next.js,
+TypeScript, Supabase, and Netlify. Customers submit orders without online
+payment; the order is saved in Supabase and sent to the configured Telegram
+chat.
 
-## Stack
-
-- Next.js 16 (App Router)
-- TypeScript
-- Tailwind CSS v4
-- Zero UI dependencies — all icons and the hero graphic are hand-drawn SVG
-
-## Getting started
+## Local development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Create `.env.local` with the project credentials:
 
-## Structure
-
-```
-app/
-  layout.tsx     — fonts (Fraunces / Inter / IBM Plex Mono), metadata
-  page.tsx        — assembles the sections
-  globals.css     — design tokens (@theme), keyframes
-components/
-  Navbar.tsx      — transparent → sticky nav, mobile menu
-  Hero.tsx        — headline, subhead, quick stats, CTAs, signature gem
-  Stats.tsx       — full-width studio-output stat band
-  Services.tsx    — CAD / STL / Wax / Casting capability grid
-  Footer.tsx      — contact + sitemap
-  WireframeGem.tsx — signature visual: a CAD-style construction drawing
-                      of a faceted stone
-  icons.tsx       — bespoke single-weight line icons
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
 ```
 
-## Design notes
+`SUPABASE_SERVICE_ROLE_KEY` and `TELEGRAM_BOT_TOKEN` are server-only secrets.
+Never use them in browser code or commit their values.
 
-- **Palette** — white paper background, deep emerald (`#0b3d2e` /
-  `#0f6b4c`) as the primary interactive color, muted brass gold
-  (`#9c7a3c`) reserved for accents (hover states, dividers, the table
-  facet of the signature gem). No gradients, no glow/blur effects
-  beyond the nav's scroll transition.
-- **Type** — Fraunces (display serif) for headlines and numerals, Inter
-  for UI copy, IBM Plex Mono for eyebrows, labels, and captions — a nod
-  to the technical/CAD side of the business.
-- **Signature element** — `WireframeGem`, a construction-drawing style
-  rendering of a brilliant-cut stone with a slow, continuous rotation.
-  It stands in for the studio's actual process (CAD → STL → wax → cast)
-  rather than a decorative diamond icon.
-- **Motion** — a single fade-up on hero load and the gem's slow spin;
-  everything else relies on simple hover/color transitions.
-  `prefers-reduced-motion` disables both animations.
+## Main features
+
+- Public catalog of available products and an order form
+- Supabase-backed order creation and Telegram notifications
+- `/admin` dashboard for order status, product CRUD and review moderation
+- Order summaries, search/filter, and CSV export
+- Admin access check through the Supabase `is_admin` RPC
+
+The admin UI uses Supabase row-level security for database access. Ensure the
+`is_admin` function and RLS policies are configured in the Supabase project.
+Product images are stored in the `products` Storage bucket.
+
+## Validation
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
+
+For Netlify builds, configure the same environment variables in the site's
+environment settings. Keep the service-role and Telegram tokens private.

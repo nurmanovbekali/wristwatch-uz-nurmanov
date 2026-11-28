@@ -22,20 +22,45 @@ export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [selected, setSelected] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState("");
+  const [catalogRefresh, setCatalogRefresh] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    supabase
-      .from("products")
-      .select("*")
-      .eq("in_stock", true)
-      .order("created_at", { ascending: false })
-      .then(({ data }) => {
-        setProducts(data ?? []);
-        setLoading(false);
-      });
-  }, []);
+    let active = true;
+    const loadProducts = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("products")
+          .select("*")
+          .eq("in_stock", true)
+          .order("created_at", { ascending: false });
+        if (!active) return;
+        if (error) {
+          setCatalogError(`Katalogni yuklab bo'lmadi: ${error.message}`);
+          setProducts([]);
+        } else {
+          setCatalogError("");
+          setProducts(data ?? []);
+        }
+      } catch (loadError) {
+        if (!active) return;
+        setCatalogError(
+          loadError instanceof Error
+            ? `Katalogni yuklab bo'lmadi: ${loadError.message}`
+            : "Katalogni yuklab bo'lmadi.",
+        );
+        setProducts([]);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void loadProducts();
+    return () => {
+      active = false;
+    };
+  }, [catalogRefresh]);
 
   async function submitOrderForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,29 +69,38 @@ export default function Home() {
     setMessage("");
     const form = new FormData(event.currentTarget);
 
-    const response = await fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        productId: selected.id,
-        customerName: form.get("name"),
-        customerPhone: form.get("phone"),
-        customerRegion: form.get("region"),
-        customerAddress: form.get("address"),
-        comment: form.get("comment"),
-      }),
-    });
-    const result = await response.json();
-    setSubmitting(false);
-    if (!response.ok) {
-      setMessage(result.error || "Buyurtmani yuborib bo'lmadi");
-      return;
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: selected.id,
+          customerName: form.get("name"),
+          customerPhone: form.get("phone"),
+          customerRegion: form.get("region"),
+          customerAddress: form.get("address"),
+          comment: form.get("comment"),
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setMessage(result.error || "Buyurtmani yuborib bo'lmadi");
+        return;
+      }
+      setMessage(
+        result.telegramSent
+          ? "Buyurtma qabul qilindi va Telegramga yuborildi."
+          : "Buyurtma qabul qilindi.",
+      );
+    } catch (requestError) {
+      setMessage(
+        requestError instanceof Error
+          ? `Tarmoq xatosi: ${requestError.message}`
+          : "Buyurtmani yuborishda tarmoq xatosi yuz berdi.",
+      );
+    } finally {
+      setSubmitting(false);
     }
-    setMessage(
-      result.telegramSent
-        ? "Buyurtma qabul qilindi va Telegramga yuborildi."
-        : "Buyurtma qabul qilindi.",
-    );
   }
 
   return (
@@ -89,11 +123,18 @@ export default function Home() {
       <section className="catalog" id="catalog">
         <div className="section-heading">
           <p className="eyebrow">Katalog</p>
-          <h2>Tanlangan modelllar</h2>
+          <h2>Tanlangan modellar</h2>
         </div>
 
         {loading ? (
           <p className="muted">Yuklanmoqda...</p>
+        ) : catalogError ? (
+          <div>
+            <p className="notice" role="alert">{catalogError}</p>
+            <button className="secondary-button" onClick={() => { setCatalogError(""); setLoading(true); setCatalogRefresh((current) => current + 1); }}>
+              Qayta urinish
+            </button>
+          </div>
         ) : products.length === 0 ? (
           <p className="muted">Hozircha mahsulot yo&apos;q.</p>
         ) : (
@@ -115,6 +156,9 @@ export default function Home() {
                   <p className="category">{product.category || "Classic"}</p>
                   <h3>{product.name_uz}</h3>
                   {product.description_uz && <p>{product.description_uz}</p>}
+                  {product.old_price && product.old_price > product.price && (
+                    <del className="product-old-price">{product.old_price.toLocaleString("uz-UZ")} so&apos;m</del>
+                  )}
                   <strong>{product.price.toLocaleString("uz-UZ")} so&apos;m</strong>
                   <button onClick={() => { setSelected(product); setMessage(""); }}>
                     Buyurtma berish
