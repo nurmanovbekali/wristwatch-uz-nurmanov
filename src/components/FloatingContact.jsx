@@ -33,7 +33,7 @@ export default function FloatingContact() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.9 }}
           transition={{ duration: 0.35 }}
-          className={`fixed bottom-5 right-5 z-40 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm text-ivory shadow-xl shadow-ink/20 transition-colors hover:bg-gold-dark ${
+          className={`fixed bottom-5 right-4 z-40 min-h-12 items-center gap-2 rounded-full bg-ink px-4 py-3 text-sm text-ivory shadow-xl shadow-ink/20 transition-colors hover:bg-gold-dark sm:right-5 sm:px-5 ${
             onProduct ? 'hidden md:flex' : 'flex'
           }`}
           style={{ marginBottom: 'env(safe-area-inset-bottom)' }}

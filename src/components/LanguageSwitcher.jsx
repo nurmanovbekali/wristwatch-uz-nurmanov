@@ -27,7 +27,7 @@ export default function LanguageSwitcher() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Language"
-        className="text-xs tracking-widest2 uppercase border border-ink/15 rounded-full px-4 py-2 hover:border-gold transition-colors flex items-center gap-2"
+        className="flex min-h-11 items-center gap-2 rounded-full border border-ink/15 px-3.5 py-2 text-xs uppercase tracking-[0.12em] transition-colors hover:border-gold sm:px-4"
       >
         {lang}
         <span className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`}>⌄</span>

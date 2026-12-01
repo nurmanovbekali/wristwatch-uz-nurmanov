@@ -12,7 +12,7 @@ function WishlistLink({ className = '', onClick }) {
   const { t } = useLang()
   const { ids } = useWishlist()
   return (
-    <Link to="/catalog?fav=1" onClick={onClick} aria-label={t('wishlist.title')} title={t('wishlist.title')} className={`relative flex h-9 w-9 items-center justify-center text-ink/70 transition-colors hover:text-gold-dark ${className}`}>
+    <Link to="/catalog?fav=1" onClick={onClick} aria-label={t('wishlist.title')} title={t('wishlist.title')} className={`relative flex h-11 w-11 items-center justify-center text-ink/70 transition-colors hover:text-gold-dark ${className}`}>
       <Heart filled={ids.length > 0} className="h-5 w-5" />
       {ids.length > 0 && (
         <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-gold px-1 text-[10px] leading-none text-ink">{ids.length}</span>
@@ -25,7 +25,7 @@ function CartLink({ onClick }) {
   const { t } = useLang()
   const { count } = useCart()
   return (
-    <Link to="/cart" onClick={onClick} aria-label={t('cart.title')} title={t('cart.title')} className="relative flex h-9 w-9 items-center justify-center text-ink/70 transition-colors hover:text-gold-dark">
+    <Link to="/cart" onClick={onClick} aria-label={t('cart.title')} title={t('cart.title')} className="relative flex h-11 w-11 items-center justify-center text-ink/70 transition-colors hover:text-gold-dark">
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
         <path strokeLinejoin="round" strokeLinecap="round" d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8z" />
         <path strokeLinecap="round" d="M9 8V6.5a3 3 0 0 1 6 0V8" />
@@ -61,16 +61,16 @@ export default function Navbar() {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled ? 'bg-ivory/90 backdrop-blur-md shadow-sm py-3' : 'bg-transparent py-5'
+        scrolled ? 'bg-ivory/90 backdrop-blur-xl shadow-sm py-2 sm:py-2.5' : 'bg-ivory/20 backdrop-blur-[2px] py-3 sm:py-4'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <Link to="/" className="flex items-center gap-2.5" onClick={() => setMenuOpen(false)}>
           <img src={logo} alt="WristWatch.uz" className="h-8 w-8 sm:h-9 sm:w-9 object-contain" />
-          <span className="font-display text-lg sm:text-xl tracking-wide">WristWatch<span className="text-gold">.uz</span></span>
+          <span className="font-display text-[1.15rem] leading-none tracking-[0.02em] sm:text-xl">WristWatch<span className="text-gold">.uz</span></span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden items-center gap-5 lg:flex xl:gap-8">
           {links.map((l) => (
             <NavLink
               key={l.to}
@@ -100,11 +100,11 @@ export default function Navbar() {
           <LanguageSwitcher />
         </nav>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-0.5 lg:hidden">
           <WishlistLink onClick={() => setMenuOpen(false)} />
           <CartLink onClick={() => setMenuOpen(false)} />
         <button
-          className="flex flex-col gap-1.5 p-2"
+          className="flex h-11 w-11 flex-col items-center justify-center gap-1.5"
           onClick={() => setMenuOpen((o) => !o)}
           aria-label={t('common.menu')}
           aria-expanded={menuOpen}
@@ -123,16 +123,16 @@ export default function Navbar() {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden overflow-hidden bg-ivory/95 backdrop-blur-md border-t border-ink/10 mt-3"
+            className="lg:hidden overflow-hidden border-t border-ink/10 bg-ivory/95 backdrop-blur-xl"
           >
-            <div className="flex flex-col px-5 py-4 gap-4">
+            <div className="mx-auto flex max-h-[calc(100svh-5rem)] max-w-7xl flex-col gap-1 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 sm:px-6">
               {links.map((l) => (
                 <NavLink
                   key={l.to}
                   to={l.to}
                   onClick={() => setMenuOpen(false)}
                   className={({ isActive }) =>
-                    `text-base uppercase tracking-wide ${isActive ? 'text-gold-dark' : 'text-ink/70'}`
+                    `flex min-h-12 items-center rounded-lg px-3 text-[15px] uppercase tracking-[0.12em] ${isActive ? 'bg-gold/10 text-gold-dark' : 'text-ink/75'}`
                   }
                 >
                   {l.label}

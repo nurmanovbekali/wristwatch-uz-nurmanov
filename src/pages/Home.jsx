@@ -54,7 +54,7 @@ export default function Home() {
   return (
     <div>
       {/* ============ HERO ============ */}
-      <section ref={heroRef} className="relative flex min-h-[100svh] items-center overflow-hidden bg-ivory px-5 pb-20 pt-28 sm:px-8">
+      <section ref={heroRef} className="relative flex min-h-[100svh] items-center overflow-hidden bg-ivory px-4 pb-12 pt-[calc(5.5rem+env(safe-area-inset-top))] sm:px-6 sm:pb-16 sm:pt-28 lg:px-8 lg:pb-20">
         <div className="pointer-events-none absolute inset-0 opacity-[0.08]">
           <div
             className="absolute inset-0"
@@ -74,7 +74,7 @@ export default function Home() {
           transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
         />
 
-        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
+        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-5 sm:gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
           <motion.div style={{ y: textY, opacity: heroFade }} className="order-2 text-center lg:order-1 lg:text-left">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
@@ -86,7 +86,7 @@ export default function Home() {
               <span className="text-xs uppercase tracking-widest2 text-gold-dark sm:text-sm">{t('hero.eyebrow')}</span>
             </motion.div>
 
-            <h1 className="font-display text-[2.7rem] leading-[1.04] sm:text-6xl xl:text-7xl">
+            <h1 className="font-display text-[clamp(2.35rem,11vw,3.35rem)] leading-[0.98] sm:text-6xl sm:leading-[1.02] lg:text-[4.75rem] xl:text-7xl">
               {titleLines.map((line, i) => (
                 <span key={i} className="-mb-2 block overflow-hidden pb-2">
                   <motion.span
@@ -105,7 +105,7 @@ export default function Home() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 0.75 }}
-              className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-ink/60 sm:text-lg lg:mx-0"
+              className="mx-auto mt-5 max-w-xl text-[15px] leading-[1.65] text-ink/60 sm:mt-7 sm:text-lg sm:leading-relaxed lg:mx-0"
             >
               {t('hero.subtitle')}
             </motion.p>
@@ -121,7 +121,7 @@ export default function Home() {
                   whileHover={{ scale: 1.04 }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  className="relative flex items-center justify-center gap-3 overflow-hidden rounded-full bg-ink px-9 py-4 text-sm uppercase tracking-widest2 text-ivory shadow-lg shadow-gold/25"
+                  className="relative flex min-h-[52px] items-center justify-center gap-3 overflow-hidden rounded-full bg-ink px-7 py-4 text-sm uppercase tracking-[0.16em] text-ivory shadow-lg shadow-gold/25 sm:px-9"
                 >
                   <span className="absolute inset-0 bg-gradient-to-r from-gold-dark via-gold-light to-gold-dark opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                   <span className="relative transition-colors duration-500 group-hover:text-ink">{t('hero.cta')}</span>
@@ -138,7 +138,7 @@ export default function Home() {
                 href={BRAND.telegramBot}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex w-full items-center justify-center rounded-full border border-gold px-9 py-4 text-sm uppercase tracking-widest2 text-gold-dark transition-all duration-500 hover:bg-gold hover:text-ivory sm:w-auto"
+                className="inline-flex min-h-[52px] w-full items-center justify-center rounded-full border border-gold px-7 py-4 text-sm uppercase tracking-[0.16em] text-gold-dark transition-all duration-500 hover:bg-gold hover:text-ivory sm:w-auto sm:px-9"
               >
                 {t('hero.cta2')}
               </a>
