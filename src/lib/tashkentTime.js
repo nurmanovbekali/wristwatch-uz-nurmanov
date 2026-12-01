@@ -41,3 +41,16 @@ export function getTashkentTime(date = new Date()) {
     isDay: hour >= 6 && hour < 18,
   }
 }
+
+export function getWatchAngles(clock, milliseconds = 0) {
+  const hour = Number(clock.hour)
+  const minute = Number(clock.minute)
+  const second = Number(clock.second)
+  const fraction = Number(milliseconds) / 1000
+
+  return {
+    hour: ((hour % 12) * 30 + minute * 0.5 + (second + fraction) / 120),
+    minute: minute * 6 + second * 0.1 + fraction * 0.1,
+    second: (second + fraction) * 6,
+  }
+}

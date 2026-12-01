@@ -1,19 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { getTashkentTime } from '../lib/tashkentTime.js'
+import { getTashkentTime, getWatchAngles } from '../lib/tashkentTime.js'
 
 const CX = 200
 const CY = 200
 
 const ticks = Array.from({ length: 60 }, (_, index) => index)
 const hours = Array.from({ length: 12 }, (_, index) => index)
-
-function smoothAngle(current, target, smoothing) {
-  current = ((current % 360) + 360) % 360
-  target = ((target % 360) + 360) % 360
-  const difference = ((target - current + 540) % 360) - 180
-  return ((current + difference * smoothing) % 360 + 360) % 360
-}
 
 export default function LiveClock({ className = '' }) {
   const hourRef = useRef(null)
@@ -32,16 +25,9 @@ export default function LiveClock({ className = '' }) {
     let raf
     let lastSecond = -1
     let clock = { hour: 0, minute: 0, second: 0, isDay: false }
-    let displayedHour = 0
-    let displayedMinute = 0
-    let displayedSecond = 0
-    let previousTimestamp = performance.now()
-
-    function frame(timestamp) {
+    function frame() {
       const now = new Date()
       const secondKey = Math.floor(now.getTime() / 1000)
-      const delta = Math.min(32, Math.max(8, timestamp - previousTimestamp))
-      previousTimestamp = timestamp
 
       if (secondKey !== lastSecond) {
         clock = getTashkentTime(now)
@@ -54,18 +40,12 @@ export default function LiveClock({ className = '' }) {
         lastSecond = secondKey
       }
 
-      const seconds = clock.second + now.getMilliseconds() / 1000
-      const minutes = clock.minute + seconds / 60
-      const hour = (clock.hour % 12) + minutes / 60
-      const smoothing = 1 - Math.pow(0.82, delta / 16.67)
-      displayedSecond = smoothAngle(displayedSecond, seconds * 6, smoothing)
-      displayedMinute = smoothAngle(displayedMinute, minutes * 6, smoothing)
-      displayedHour = smoothAngle(displayedHour, hour * 30, smoothing)
+      const angles = getWatchAngles(clock, now.getMilliseconds())
 
-      hourRef.current?.setAttribute('transform', `rotate(${displayedHour * 30} ${CX} ${CY})`)
-      minuteRef.current?.setAttribute('transform', `rotate(${displayedMinute * 6} ${CX} ${CY})`)
-      secondRef.current?.setAttribute('transform', `rotate(${displayedSecond * 6} ${CX} ${CY})`)
-      subSecondRef.current?.setAttribute('transform', `rotate(${displayedSecond * 6} 126 202)`)
+      hourRef.current?.setAttribute('transform', `rotate(${angles.hour} ${CX} ${CY})`)
+      minuteRef.current?.setAttribute('transform', `rotate(${angles.minute} ${CX} ${CY})`)
+      secondRef.current?.setAttribute('transform', `rotate(${angles.second} ${CX} ${CY})`)
+      subSecondRef.current?.setAttribute('transform', `rotate(${angles.second} 126 202)`)
       raf = requestAnimationFrame(frame)
     }
 
