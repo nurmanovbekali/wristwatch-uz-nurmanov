@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getTashkentTime, getWatchAngles } from '../lib/tashkentTime.js'
 
 const CX = 200
@@ -9,6 +11,9 @@ const ticks = Array.from({ length: 60 }, (_, index) => index)
 const hours = Array.from({ length: 12 }, (_, index) => index)
 
 export default function LiveClock({ className = '' }) {
+  const clockRef = useRef(null)
+  const [quickView, setQuickView] = useState(false)
+  const [parallax, setParallax] = useState({ x: 0, y: 0, rx: 0, ry: 0 })
   const hourRef = useRef(null)
   const minuteRef = useRef(null)
   const secondRef = useRef(null)
@@ -53,15 +58,62 @@ export default function LiveClock({ className = '' }) {
     return () => cancelAnimationFrame(raf)
   }, [])
 
+  function handlePointerMove(event) {
+    if (reduceMotion || event.pointerType === 'touch') return
+    const rect = clockRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const x = (event.clientX - rect.left) / rect.width - 0.5
+    const y = (event.clientY - rect.top) / rect.height - 0.5
+    setParallax({ x: x * 12, y: y * 12, rx: y * -4, ry: x * 4 })
+  }
+
+  function resetPointer() {
+    setParallax({ x: 0, y: 0, rx: 0, ry: 0 })
+  }
+
   return (
     <motion.div
-      className={className}
-      animate={reduceMotion ? undefined : { y: [0, -4, 0] }}
-      transition={reduceMotion ? undefined : { duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-      style={{ transform: 'translateZ(0)', willChange: reduceMotion ? 'auto' : 'transform' }}
+      ref={clockRef}
+      className={`${className} ww-luxury-clock relative select-none cursor-pointer`}
+      animate={
+        reduceMotion
+          ? undefined
+          : { y: [0, -4, 0], rotateZ: [0, 0.12, 0, -0.12, 0] }
+      }
+      transition={
+        reduceMotion
+          ? undefined
+          : { duration: 10, repeat: Infinity, ease: 'easeInOut' }
+      }
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetPointer}
+      onClick={() => setQuickView((open) => !open)}
+      role="button"
+      tabIndex={0}
+      aria-expanded={quickView}
+      aria-label="WristWatch.uz soati — oxirgi vaqt va katalog"
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          setQuickView((open) => !open)
+        }
+        if (event.key === 'Escape') setQuickView(false)
+      }}
+      style={{
+        transform: `translateZ(0)`,
+        perspective: '900px',
+        willChange: reduceMotion ? 'auto' : 'transform',
+      }}
     >
-      <span className="ww-still-aura" aria-hidden="true" />
-      <svg
+      <motion.div
+        className="absolute inset-0"
+        animate={reduceMotion ? undefined : { x: parallax.x, y: parallax.y, rotateX: parallax.rx, rotateY: parallax.ry }}
+        transition={{ type: 'spring', stiffness: 85, damping: 18, mass: 0.8 }}
+        style={{ transformStyle: 'preserve-3d' }}
+      >
+        <span className="ww-still-aura" aria-hidden="true" />
+        <span className="ww-clock-specular" aria-hidden="true" />
+        <svg
         viewBox="0 0 400 400"
         className="h-full w-full overflow-visible"
         role="img"
@@ -263,7 +315,27 @@ export default function LiveClock({ className = '' }) {
         <circle cx={CX} cy={CY} r="7.5" fill="url(#ww-inner-bezel)" stroke="#85633D" strokeWidth=".8" />
         <circle cx={CX} cy={CY} r="3.1" fill="#302C25" />
         <circle cx="199" cy="199" r="1" fill="#FFF4DC" opacity=".9" />
-      </svg>
+        </svg>
+      </motion.div>
+      {quickView && (
+        <motion.div
+          initial={{ opacity: 0, y: 10, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 8, scale: 0.96 }}
+          className="absolute left-1/2 top-full z-30 mt-3 flex w-[min(280px,90vw)] -translate-x-1/2 flex-col items-center rounded-2xl border border-gold/25 bg-ivory/95 px-4 py-3 text-center shadow-[0_18px_60px_rgba(23,21,19,.16)] backdrop-blur-xl"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <time className="ww-tabular font-display text-xl text-ink">
+            {weekdayRef.current?.textContent || ''} · {dateRef.current?.textContent || ''} {monthRef.current?.textContent || ''}
+          </time>
+          <Link
+            to="/catalog"
+            className="mt-2 min-h-11 w-full rounded-full border border-gold/40 px-4 py-3 text-[11px] uppercase tracking-[0.16em] text-gold-dark transition-colors hover:border-gold hover:bg-gold/10"
+          >
+            Shu uslubdagi soatlarni ko‘rish →
+          </Link>
+        </motion.div>
+      )}
     </motion.div>
   )
 }

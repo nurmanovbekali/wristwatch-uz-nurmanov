@@ -25,8 +25,8 @@ export default function ProductCard({ product, index = 0 }) {
     const rect = card.getBoundingClientRect()
     const x = (event.clientX - rect.left) / rect.width
     const y = (event.clientY - rect.top) / rect.height
-    card.style.setProperty('--tilt-x', `${(0.5 - y) * 7}deg`)
-    card.style.setProperty('--tilt-y', `${(x - 0.5) * 7}deg`)
+    card.style.setProperty('--tilt-x', `${(0.5 - y) * 5}deg`)
+    card.style.setProperty('--tilt-y', `${(x - 0.5) * 5}deg`)
     card.style.setProperty('--sheen-x', `${x * 100}%`)
   }
 
