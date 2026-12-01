@@ -16,32 +16,49 @@ export default function LanguageSwitcher() {
     function onClick(e) {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false)
     }
+    function onKeyDown(e) {
+      if (e.key === 'Escape') setOpen(false)
+    }
     document.addEventListener('mousedown', onClick)
-    return () => document.removeEventListener('mousedown', onClick)
+    document.addEventListener('touchstart', onClick, { passive: true })
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onClick)
+      document.removeEventListener('touchstart', onClick)
+      document.removeEventListener('keydown', onKeyDown)
+    }
   }, [])
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative w-full lg:w-auto" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Language"
-        className="flex min-h-11 items-center gap-2 rounded-full border border-ink/15 px-3.5 py-2 text-xs uppercase tracking-[0.12em] transition-colors hover:border-gold sm:px-4"
+        aria-controls="language-options"
+        className="flex min-h-12 w-full items-center justify-between rounded-lg border border-ink/15 px-3.5 py-2 text-[13px] uppercase tracking-[0.12em] transition-colors hover:border-gold lg:w-auto lg:min-h-11 lg:rounded-full lg:px-4"
       >
         {lang}
         <span className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`}>⌄</span>
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 bg-ivory border border-ink/10 rounded-xl shadow-lg overflow-hidden min-w-[140px] animate-fadeUp" style={{ animationDuration: '0.25s' }}>
+        <div
+          id="language-options"
+          role="listbox"
+          className="relative mt-2 w-full overflow-hidden rounded-xl border border-ink/10 bg-ivory shadow-lg animate-fadeUp lg:absolute lg:right-0 lg:min-w-[160px]"
+          style={{ animationDuration: '0.25s' }}
+        >
           {LANGS.map((l) => (
             <button
               key={l.code}
+              role="option"
+              aria-selected={lang === l.code}
               onClick={() => {
                 setLang(l.code)
                 setOpen(false)
               }}
-              className={`w-full text-left px-4 py-2.5 text-sm hover:bg-gold/10 transition-colors ${
+              className={`min-h-12 w-full px-4 py-3 text-left text-[15px] transition-colors hover:bg-gold/10 lg:min-h-11 lg:py-2.5 lg:text-sm ${
                 lang === l.code ? 'text-gold-dark font-medium' : 'text-ink/80'
               }`}
             >

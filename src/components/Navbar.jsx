@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useLang } from '../i18n/index.jsx'
 import LanguageSwitcher from './LanguageSwitcher.jsx'
@@ -39,6 +39,7 @@ function CartLink({ onClick }) {
 
 export default function Navbar() {
   const { t } = useLang()
+  const { pathname } = useLocation()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -49,6 +50,18 @@ export default function Navbar() {
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    function onKeyDown(event) {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
   const links = [
@@ -108,6 +121,7 @@ export default function Navbar() {
           onClick={() => setMenuOpen((o) => !o)}
           aria-label={t('common.menu')}
           aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
         >
           <motion.span animate={{ rotate: menuOpen ? 45 : 0, y: menuOpen ? 6 : 0 }} className="block h-[1.5px] w-6 bg-ink" />
           <motion.span animate={{ opacity: menuOpen ? 0 : 1 }} className="block h-[1.5px] w-6 bg-ink" />
@@ -119,11 +133,12 @@ export default function Navbar() {
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            id="mobile-navigation"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:hidden overflow-hidden border-t border-ink/10 bg-ivory/95 backdrop-blur-xl"
+            className="lg:hidden max-h-[calc(100svh-4.25rem)] overflow-y-auto overscroll-contain border-t border-ink/10 bg-ivory/95 backdrop-blur-xl"
           >
             <div className="mx-auto flex max-h-[calc(100svh-5rem)] max-w-7xl flex-col gap-1 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 sm:px-6">
               {links.map((l) => (
