@@ -88,7 +88,11 @@ export default function ScrollSequence() {
       if (key === s.lastKey) return
       s.lastKey = key
       const base = nearestLoaded(i0)
-      if (base < 0) return
+      if (base < 0) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+        ensureWindow()
+        return
+      }
       const f0 = frameSource(base)
       ctx.globalAlpha = 1
       ctx.drawImage(f0[0], f0[1], f0[2], cfg.w, cfg.h, 0, 0, canvas.width, canvas.height)

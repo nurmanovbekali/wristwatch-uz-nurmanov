@@ -123,7 +123,7 @@ export default function LiveClock({ className = '' }) {
             </feMerge>
           </filter>
           <path id="ww-weekday-arc" d="M 137 132 A 80 80 0 0 1 263 132" />
-          <path id="ww-month-arc" d="M 145 277 A 84 84 0 0 0 255 277" />
+          <path id="ww-month-arc" d="M 145 286 A 84 84 0 0 0 255 286" />
         </defs>
 
         <g filter="url(#ww-case-shadow)">
@@ -242,8 +242,8 @@ export default function LiveClock({ className = '' }) {
           </textPath>
         </text>
         <g filter="url(#ww-window-shadow)">
-          <rect x="181" y="298" width="38" height="17" rx="1" fill="#F5F0E7" stroke="#B6A080" strokeWidth=".8" />
-          <text ref={yearRef} x="200" y="310" textAnchor="middle" fill="#51483B" fontFamily="Inter, sans-serif" fontSize="9" fontWeight="500" letterSpacing=".8">
+          <rect x="181" y="324" width="38" height="17" rx="1" fill="#F5F0E7" stroke="#B6A080" strokeWidth=".8" />
+          <text ref={yearRef} x="200" y="336" textAnchor="middle" fill="#51483B" fontFamily="Inter, sans-serif" fontSize="9" fontWeight="500" letterSpacing=".8">
             2026
           </text>
         </g>
