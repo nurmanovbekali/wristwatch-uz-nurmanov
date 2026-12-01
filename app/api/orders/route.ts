@@ -28,23 +28,43 @@ export async function POST(request: NextRequest) {
     const comment = String(body.comment ?? "").trim();
     const productId = String(body.productId ?? "").trim();
 
-    if (!customerName || !customerPhone || !productId) {
+    if (
+      !customerName ||
+      customerName.length > 100 ||
+      !customerPhone ||
+      customerPhone.length > 30 ||
+      !productId ||
+      customerRegion.length > 100 ||
+      customerAddress.length > 300 ||
+      comment.length > 1000
+    ) {
       return NextResponse.json(
-        { error: "Ism, telefon va mahsulot majburiy" },
+        { error: "Buyurtma ma'lumotlari noto'g'ri yoki juda uzun" },
         { status: 400 },
       );
     }
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey =
-      process.env.SUPABASE_SERVICE_ROLE_KEY ??
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
     if (!supabaseUrl || !supabaseKey) {
       throw new Error("Supabase environment variables are missing");
     }
 
     const supabase = createClient(supabaseUrl, supabaseKey);
+    const { data: product, error: productError } = await supabase
+      .from("products")
+      .select("id, name_uz, price, in_stock")
+      .eq("id", productId)
+      .single();
+
+    if (productError || !product || !product.in_stock) {
+      return NextResponse.json(
+        { error: "Mahsulot hozirda sotuvda emas" },
+        { status: 400 },
+      );
+    }
+
     const { data, error } = await supabase
       .from("orders")
       .insert([
@@ -118,12 +138,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, id: data.id, telegramSent });
   } catch (error) {
     console.error("Order API failed:", error);
-    const message =
-      error && typeof error === "object" && "message" in error
-        ? String(error.message)
-        : error instanceof Error
-          ? error.message
-          : "Buyurtmani saqlab bo'lmadı";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: "Buyurtmani saqlab bo'lmadi. Iltimos, keyinroq urinib ko'ring." },
+      { status: 500 },
+    );
   }
 }
