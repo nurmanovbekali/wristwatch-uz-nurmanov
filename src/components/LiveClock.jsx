@@ -24,25 +24,23 @@ export default function LiveClock({ className = '' }) {
   const yearRef = useRef(null)
   const sunRef = useRef(null)
   const moonRef = useRef(null)
+  const digitalTimeRef = useRef(null)
   const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     let raf
-    let lastSecond = -1
-    let clock = { hour: 0, minute: 0, second: 0, isDay: false }
     function frame() {
       const now = new Date()
-      const secondKey = Math.floor(now.getTime() / 1000)
-
-      if (secondKey !== lastSecond) {
-        clock = getTashkentTime(now)
-        weekdayRef.current.textContent = clock.weekday
-        dateRef.current.textContent = clock.day
-        monthRef.current.textContent = clock.month
-        yearRef.current.textContent = clock.year
-        sunRef.current.setAttribute('opacity', clock.isDay ? '1' : '0')
-        moonRef.current.setAttribute('opacity', clock.isDay ? '0' : '1')
-        lastSecond = secondKey
+      const clock = getTashkentTime(now)
+      weekdayRef.current.textContent = clock.weekday
+      dateRef.current.textContent = clock.day
+      monthRef.current.textContent = clock.month
+      yearRef.current.textContent = clock.year
+      sunRef.current.setAttribute('opacity', clock.isDay ? '1' : '0')
+      moonRef.current.setAttribute('opacity', clock.isDay ? '0' : '1')
+      if (digitalTimeRef.current) {
+        digitalTimeRef.current.textContent =
+          `${String(clock.hour).padStart(2, '0')}:${String(clock.minute).padStart(2, '0')}:${String(clock.second).padStart(2, '0')}`
       }
 
       const angles = getWatchAngles(clock, now.getMilliseconds())
@@ -327,6 +325,13 @@ export default function LiveClock({ className = '' }) {
         >
           <time className="ww-tabular font-display text-xl text-ink">
             {weekdayRef.current?.textContent || ''} · {dateRef.current?.textContent || ''} {monthRef.current?.textContent || ''}
+          </time>
+          <time
+            ref={digitalTimeRef}
+            className="ww-tabular mt-1 text-xs font-medium tracking-[0.18em] text-gold-dark"
+            dateTime={digitalTimeRef.current?.textContent || undefined}
+          >
+            --:--:--
           </time>
           <Link
             to="/catalog"
