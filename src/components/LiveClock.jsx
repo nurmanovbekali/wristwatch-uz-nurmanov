@@ -8,6 +8,13 @@ const CY = 200
 const ticks = Array.from({ length: 60 }, (_, index) => index)
 const hours = Array.from({ length: 12 }, (_, index) => index)
 
+function smoothAngle(current, target, smoothing) {
+  current = ((current % 360) + 360) % 360
+  target = ((target % 360) + 360) % 360
+  const difference = ((target - current + 540) % 360) - 180
+  return ((current + difference * smoothing) % 360 + 360) % 360
+}
+
 export default function LiveClock({ className = '' }) {
   const hourRef = useRef(null)
   const minuteRef = useRef(null)
@@ -25,10 +32,16 @@ export default function LiveClock({ className = '' }) {
     let raf
     let lastSecond = -1
     let clock = { hour: 0, minute: 0, second: 0, isDay: false }
+    let displayedHour = 0
+    let displayedMinute = 0
+    let displayedSecond = 0
+    let previousTimestamp = performance.now()
 
-    function frame() {
+    function frame(timestamp) {
       const now = new Date()
       const secondKey = Math.floor(now.getTime() / 1000)
+      const delta = Math.min(32, Math.max(8, timestamp - previousTimestamp))
+      previousTimestamp = timestamp
 
       if (secondKey !== lastSecond) {
         clock = getTashkentTime(now)
@@ -44,11 +57,15 @@ export default function LiveClock({ className = '' }) {
       const seconds = clock.second + now.getMilliseconds() / 1000
       const minutes = clock.minute + seconds / 60
       const hour = (clock.hour % 12) + minutes / 60
+      const smoothing = 1 - Math.pow(0.82, delta / 16.67)
+      displayedSecond = smoothAngle(displayedSecond, seconds * 6, smoothing)
+      displayedMinute = smoothAngle(displayedMinute, minutes * 6, smoothing)
+      displayedHour = smoothAngle(displayedHour, hour * 30, smoothing)
 
-      hourRef.current?.setAttribute('transform', `rotate(${hour * 30} ${CX} ${CY})`)
-      minuteRef.current?.setAttribute('transform', `rotate(${minutes * 6} ${CX} ${CY})`)
-      secondRef.current?.setAttribute('transform', `rotate(${seconds * 6} ${CX} ${CY})`)
-      subSecondRef.current?.setAttribute('transform', `rotate(${seconds * 6} 126 202)`)
+      hourRef.current?.setAttribute('transform', `rotate(${displayedHour * 30} ${CX} ${CY})`)
+      minuteRef.current?.setAttribute('transform', `rotate(${displayedMinute * 6} ${CX} ${CY})`)
+      secondRef.current?.setAttribute('transform', `rotate(${displayedSecond * 6} ${CX} ${CY})`)
+      subSecondRef.current?.setAttribute('transform', `rotate(${displayedSecond * 6} 126 202)`)
       raf = requestAnimationFrame(frame)
     }
 
@@ -59,8 +76,9 @@ export default function LiveClock({ className = '' }) {
   return (
     <motion.div
       className={className}
-      animate={reduceMotion ? undefined : { y: [0, -7, 0] }}
-      transition={reduceMotion ? undefined : { duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+      animate={reduceMotion ? undefined : { y: [0, -4, 0] }}
+      transition={reduceMotion ? undefined : { duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+      style={{ transform: 'translateZ(0)', willChange: reduceMotion ? 'auto' : 'transform' }}
     >
       <span className="ww-still-aura" aria-hidden="true" />
       <svg
@@ -243,8 +261,8 @@ export default function LiveClock({ className = '' }) {
           </textPath>
         </text>
         <g filter="url(#ww-window-shadow)">
-          <rect x="181" y="324" width="38" height="17" rx="1" fill="#F5F0E7" stroke="#B6A080" strokeWidth=".8" />
-          <text ref={yearRef} x="200" y="336" textAnchor="middle" fill="#51483B" fontFamily="Inter, sans-serif" fontSize="9" fontWeight="500" letterSpacing=".8">
+          <rect x="181" y="308" width="38" height="17" rx="1" fill="#F5F0E7" stroke="#B6A080" strokeWidth=".8" />
+          <text ref={yearRef} x="200" y="320" textAnchor="middle" fill="#51483B" fontFamily="Inter, sans-serif" fontSize="9" fontWeight="500" letterSpacing=".8">
             2026
           </text>
         </g>
