@@ -3,7 +3,6 @@
 import type { ChangeEvent, FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
@@ -838,14 +837,7 @@ export default function AdminPanel() {
                     <thead><tr><th>Mahsulot</th><th>Kategoriya</th><th>Narx</th><th>Holati</th><th>Amallar</th></tr></thead>
                     <tbody>{filteredProducts.map((product) => (
                       <tr key={product.id}>
-                        <td>
-                          <div className="admin-product-cell">
-                            {product.image_url ? (
-                              <Image src={product.image_url} alt="" width={42} height={42} unoptimized />
-                            ) : <span className="product-placeholder admin-product-placeholder">WW</span>}
-                            <div><strong>{product.name_uz}</strong><span>{product.brand || "Brend ko'rsatilmagan"}</span></div>
-                          </div>
-                        </td>
+                        <td><strong>{product.name_uz}</strong><span>{product.brand || "Brend ko'rsatilmagan"}</span></td>
                         <td>{product.category || "—"}</td>
                         <td><strong>{formatPrice(product.price)}</strong>{product.old_price && <span className="old-price">{formatPrice(product.old_price)}</span>}</td>
                         <td><span className={`product-state ${product.in_stock ? "available" : "unavailable"}`}>{product.in_stock ? "Sotuvda" : "Sotuvda yo'q"}</span>{product.featured && <span className="featured-label">Tanlangan</span>}</td>
@@ -908,12 +900,6 @@ export default function AdminPanel() {
               <label className="span-two">Ruscha tavsif<textarea rows={2} value={productDraft.description_ru} onChange={(event) => setProductDraft({ ...productDraft, description_ru: event.target.value })} /></label>
               <label className="span-two">Inglizcha tavsif<textarea rows={2} value={productDraft.description_en} onChange={(event) => setProductDraft({ ...productDraft, description_en: event.target.value })} /></label>
               <label className="span-two">Asosiy rasm URL<input type="url" value={productDraft.image_url} onChange={(event) => setProductDraft({ ...productDraft, image_url: event.target.value })} placeholder="https://..." /></label>
-              {productDraft.image_url && (
-                <div className="product-image-preview">
-                  <Image src={productDraft.image_url} alt="Mahsulot rasmi oldindan ko‘rinishi" width={58} height={58} unoptimized />
-                  <span>Asosiy rasm oldindan ko‘rinishi</span>
-                </div>
-              )}
               <label className="span-two">Qo&apos;shimcha rasmlar (har qatorga bitta URL)<textarea rows={3} value={productDraft.images} onChange={(event) => setProductDraft({ ...productDraft, images: event.target.value })} /></label>
               <label className="image-upload span-two">Rasm yuklash (JPG, PNG, WebP; 8 MB gacha)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => void uploadProductImage(event)} disabled={uploadingImage} />{uploadingImage && <span>Yuklanmoqda...</span>}</label>
               <label className="check-label"><input type="checkbox" checked={productDraft.in_stock} onChange={(event) => setProductDraft({ ...productDraft, in_stock: event.target.checked })} /> Sotuvda mavjud</label>
