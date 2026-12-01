@@ -16,6 +16,7 @@ function socialMeta() {
 
 export default defineConfig({
   plugins: [react(), socialMeta()],
+  envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
   build: {
     outDir: 'dist',
     chunkSizeWarningLimit: 700,
