@@ -44,9 +44,6 @@ export default function ScrollSequence() {
     const per = cfg.cols * cfg.rows
     const sheets = new Array(cfg.sheets).fill(null)
     const pending = new Set()
-    // Xotira: dekodlangan sprite (3360x2520) ~34 MB; hammasi (7 ta) ~237 MB bo'lardi (telefonda sahifa qulashi mumkin).
-    // Shuning uchun faqat joriy sprite va uning qo'shnilari (±1) xotirada saqlanadi.
-    const WINDOW = 1
     const s = { target: 0, current: 0, visible: false, raf: 0, lastKey: '' }
     let cancelled = false
 
@@ -94,6 +91,7 @@ export default function ScrollSequence() {
         return
       }
       const f0 = frameSource(base)
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
       ctx.globalAlpha = 1
       ctx.drawImage(f0[0], f0[1], f0[2], cfg.w, cfg.h, 0, 0, canvas.width, canvas.height)
       if (a > 0.05 && i1 !== i0) {
@@ -115,11 +113,15 @@ export default function ScrollSequence() {
 
       // inersiya: animatsiya scroll ortidan yumshoq "ergashadi"
       const diff = s.target - s.current
-      s.current = Math.abs(diff) < 0.0004 ? s.target : s.current + diff * 0.16
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      s.current = reducedMotion || Math.abs(diff) < 0.0004
+        ? s.target
+        : s.current + diff * 0.12
 
       if (s.visible) ensureWindow()
       draw(s.current)
       if (barRef.current) barRef.current.style.transform = `scaleY(${s.current})`
+      container.dataset.scrollProgress = s.current.toFixed(4)
       const idx = Math.min(STEPS.length - 1, Math.floor(s.current * STEPS.length))
       setStep((prev) => (prev === idx ? prev : idx))
 
@@ -127,10 +129,6 @@ export default function ScrollSequence() {
     }
     function kick() {
       if (!s.raf) s.raf = requestAnimationFrame(loop)
-    }
-
-    function curSheet() {
-      return Math.floor(Math.round(s.current * (cfg.frames - 1)) / per)
     }
 
     function loadSheet(n) {
@@ -145,8 +143,7 @@ export default function ScrollSequence() {
           /* ignore */
         }
         pending.delete(n)
-        // Yuklanguncha foydalanuvchi uzoqlashib ketgan bo'lsa, saqlamaymiz
-        if (!cancelled && Math.abs(n - curSheet()) <= WINDOW) {
+        if (!cancelled) {
           sheets[n] = img
           kick()
         }
@@ -157,12 +154,8 @@ export default function ScrollSequence() {
 
     // Joriy sprite birinchi, keyin qo'shnilari yuklanadi; oynadan tashqaridagilari bo'shatiladi
     function ensureWindow() {
-      const c = curSheet()
-      for (const n of [c, c + 1, c - 1]) {
-        if (n >= 0 && n < cfg.sheets) loadSheet(n)
-      }
       for (let n = 0; n < cfg.sheets; n++) {
-        if (Math.abs(n - c) > WINDOW && sheets[n]) sheets[n] = null
+        if (n >= 0 && n < cfg.sheets) loadSheet(n)
       }
     }
 
@@ -181,6 +174,7 @@ export default function ScrollSequence() {
     sizeCanvas()
     window.addEventListener('scroll', kick, { passive: true })
     window.addEventListener('resize', onResize)
+    ensureWindow()
     kick()
 
     return () => {
