@@ -146,7 +146,9 @@ export default function Home() {
           </motion.div>
 
           <motion.div style={{ y: clockY }} className="order-1 flex justify-center lg:order-2 lg:justify-end">
-            <LiveClock className="h-[250px] w-[250px] sm:h-[340px] sm:w-[340px] lg:h-[470px] lg:w-[470px]" />
+            <LiveClock
+              className="h-[clamp(230px,65vw,360px)] w-[clamp(230px,65vw,360px)] sm:h-[340px] sm:w-[340px] lg:h-[470px] lg:w-[470px]"
+            />
           </motion.div>
         </div>
 

@@ -122,9 +122,8 @@ export default function LiveClock({ className = '' }) {
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
-          <path id="ww-weekday-arc" d="M 137 123 A 80 80 0 0 1 263 123" />
+          <path id="ww-weekday-arc" d="M 137 132 A 80 80 0 0 1 263 132" />
           <path id="ww-month-arc" d="M 145 277 A 84 84 0 0 0 255 277" />
-          <path id="ww-subdial-arc" d="M 91 218 A 38 38 0 0 0 161 218" />
         </defs>
 
         <g filter="url(#ww-case-shadow)">
@@ -163,10 +162,10 @@ export default function LiveClock({ className = '' }) {
           )
         })}
 
-        <text x="200" y="87" textAnchor="middle" fill="#A27C4D" fontFamily="Georgia, serif" fontSize="25" letterSpacing="1.5">
+        <text x="200" y="79" textAnchor="middle" fill="#A27C4D" fontFamily="Georgia, serif" fontSize="25" letterSpacing="1.5">
           XII
         </text>
-        <text x="200" y="352" textAnchor="middle" fill="#A27C4D" fontFamily="Georgia, serif" fontSize="25" letterSpacing="1.5">
+        <text x="200" y="360" textAnchor="middle" fill="#A27C4D" fontFamily="Georgia, serif" fontSize="25" letterSpacing="1.5">
           VI
         </text>
 
@@ -195,10 +194,8 @@ export default function LiveClock({ className = '' }) {
               />
             </g>
           ))}
-          <text fill="#6F604B" fontFamily="Inter, sans-serif" fontSize="4.8" fontWeight="500" letterSpacing=".35">
-            <textPath href="#ww-subdial-arc" startOffset="50%" textAnchor="middle">
-              TOSHKENT • GMT+5
-            </textPath>
+          <text x="126" y="256" textAnchor="middle" fill="#5F5341" fontFamily="Inter, sans-serif" fontSize="6.2" fontWeight="600" letterSpacing=".12">
+            TOSHKENT • GMT+5
           </text>
           <g ref={subSecondRef} transform="rotate(0 126 202)">
             <path d="M 126 202 L 124.8 174 L 126 171 L 127.2 174 Z" fill="#312C25" />
@@ -208,25 +205,27 @@ export default function LiveClock({ className = '' }) {
         </g>
 
         <g ref={sunRef} opacity="0" aria-label="Kunduz">
-          <circle cx="126" cy="257" r="4.2" fill="#C5A059" />
+          <circle cx="126" cy="270" r="9" fill="#FFFCF4" stroke="#C5A059" strokeWidth="1" />
+          <circle cx="126" cy="270" r="3.8" fill="#C5A059" />
           {Array.from({ length: 8 }, (_, index) => (
             <line
               key={index}
               x1="126"
-              y1="250.5"
+              y1="261"
               x2="126"
-              y2="248.5"
+              y2="258.5"
               stroke="#C5A059"
               strokeWidth="1"
               strokeLinecap="round"
-              transform={`rotate(${index * 45} 126 257)`}
+              transform={`rotate(${index * 45} 126 270)`}
             />
           ))}
         </g>
         <g ref={moonRef} opacity="1" aria-label="Tun">
-          <path d="M 128 250 A 7 7 0 1 0 135 261 A 5.2 5.2 0 1 1 128 250 Z" fill="#C5A059" />
-          <circle cx="137" cy="251" r=".8" fill="#C5A059" opacity=".7" />
-          <circle cx="141" cy="257" r=".55" fill="#C5A059" opacity=".55" />
+          <circle cx="126" cy="270" r="9" fill="#FFFCF4" stroke="#C5A059" strokeWidth="1" />
+          <path d="M 128.2 264 A 7 7 0 1 0 133.2 275 A 5.4 5.4 0 1 1 128.2 264 Z" fill="#C5A059" />
+          <circle cx="136" cy="265" r=".65" fill="#C5A059" opacity=".7" />
+          <circle cx="138" cy="271" r=".45" fill="#C5A059" opacity=".55" />
         </g>
 
         <g filter="url(#ww-window-shadow)">
@@ -243,8 +242,8 @@ export default function LiveClock({ className = '' }) {
           </textPath>
         </text>
         <g filter="url(#ww-window-shadow)">
-          <rect x="181" y="305" width="38" height="17" rx="1" fill="#F5F0E7" stroke="#B6A080" strokeWidth=".8" />
-          <text ref={yearRef} x="200" y="317" textAnchor="middle" fill="#51483B" fontFamily="Inter, sans-serif" fontSize="9" fontWeight="500" letterSpacing=".8">
+          <rect x="181" y="298" width="38" height="17" rx="1" fill="#F5F0E7" stroke="#B6A080" strokeWidth=".8" />
+          <text ref={yearRef} x="200" y="310" textAnchor="middle" fill="#51483B" fontFamily="Inter, sans-serif" fontSize="9" fontWeight="500" letterSpacing=".8">
             2026
           </text>
         </g>
