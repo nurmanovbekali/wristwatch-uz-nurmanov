@@ -136,7 +136,7 @@ export default function Cart() {
     }
   }
 
-  const wrap = 'mx-auto max-w-5xl px-5 pb-24 pt-32 sm:px-8 sm:pt-40'
+  const wrap = 'mx-auto max-w-6xl px-4 pb-28 pt-[calc(7rem+env(safe-area-inset-top))] sm:px-6 sm:pb-32 sm:pt-40 lg:px-8'
 
   if (status === 'done') {
     return (
@@ -183,7 +183,7 @@ export default function Cart() {
                 const pname = product[`name_${lang}`] || product.name_uz
                 const soldOut = product.in_stock === false
                 return (
-                  <li key={line.id} className="flex gap-4 py-5">
+                  <li key={line.id} className="flex gap-3 py-5 sm:gap-5">
                     <Link to={`/product/${product.id}`} className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl bg-paper">
                       <SafeImage src={product.image_url} alt={pname} className="h-full w-full object-contain" />
                     </Link>
@@ -216,7 +216,7 @@ export default function Cart() {
             <p className="mt-2 text-xs text-mute">{t('cart.price_note')}</p>
           </div>
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-3xl border border-ink/10 bg-white/60 p-6 sm:p-8">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-[1.75rem] border border-gold/15 bg-white/65 p-5 shadow-[0_24px_70px_rgba(23,21,19,.045)] backdrop-blur-sm sm:p-8">
             <h2 className="font-display text-2xl">{t('cart.checkout_title')}</h2>
             <Field label={t('product.name')} error={errors.name}>
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('product.name_ph')} autoComplete="name" maxLength={100} className={inputCls(errors.name)} />

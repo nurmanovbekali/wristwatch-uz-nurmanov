@@ -16,7 +16,7 @@ export default function Contact() {
   ]
 
   return (
-    <div className="mx-auto max-w-3xl px-5 pb-24 pt-32 text-center sm:px-8 sm:pt-40">
+    <div className="mx-auto max-w-4xl px-4 pb-24 pt-[calc(7rem+env(safe-area-inset-top))] text-center sm:px-6 sm:pt-40 lg:px-8">
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
         <h1 className="mb-3 font-display text-4xl sm:text-6xl">{t('contact.title')}</h1>
         <p className="mb-16 text-mute">{t('contact.subtitle')}</p>
@@ -34,7 +34,7 @@ export default function Contact() {
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: i * 0.08 }}
             whileHover={{ x: 6 }}
-            className={`group flex items-center justify-between rounded-2xl border px-6 py-5 transition-colors duration-300 ${
+            className={`ww-contact-card group flex min-h-[88px] items-center justify-between rounded-[1.25rem] px-5 py-5 text-left sm:px-7 ${
               c.primary ? 'border-gold bg-gold/5' : 'border-ink/10 hover:border-gold'
             }`}
           >
@@ -45,7 +45,7 @@ export default function Contact() {
                 <span className="block font-display text-lg sm:text-xl">{c.value}</span>
               </span>
             </span>
-            <span className="text-gold-dark transition-transform duration-300 group-hover:translate-x-1">→</span>
+            <span className="ww-contact-arrow text-gold-dark">→</span>
           </motion.a>
         ))}
       </div>

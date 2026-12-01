@@ -10,10 +10,10 @@ import ProductCard from '../components/ProductCard.jsx'
 
 function Skeleton() {
   return (
-    <div>
-      <div className="aspect-[4/5] animate-pulse rounded-2xl bg-paper" />
-      <div className="mt-4 h-4 w-2/3 animate-pulse rounded bg-paper" />
-      <div className="mt-2 h-3 w-1/3 animate-pulse rounded bg-paper" />
+    <div aria-hidden="true">
+      <div className="ww-luxury-skeleton aspect-[4/5] rounded-[1.35rem]" />
+      <div className="ww-luxury-skeleton mt-4 h-5 w-2/3 rounded-full" />
+      <div className="ww-luxury-skeleton mt-2 h-3 w-1/3 rounded-full" />
     </div>
   )
 }
@@ -77,19 +77,26 @@ export default function Catalog() {
   }, [products, search, category, brand, sort, favOnly, favIds, inStockOnly, minPrice, maxPrice])
 
   return (
-    <div className="mx-auto max-w-7xl px-5 pb-24 pt-32 sm:px-8 sm:pt-40">
-      <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="mb-12 text-center">
-        <h1 className="mb-3 font-display text-4xl sm:text-6xl">{t('catalog.title')}</h1>
-        <p className="text-mute">{t('catalog.subtitle')}</p>
+    <div className="mx-auto max-w-7xl px-4 pb-24 pt-[calc(7rem+env(safe-area-inset-top))] sm:px-6 sm:pt-36 lg:px-8">
+      <motion.div
+        initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
+        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+        className="mb-10 text-center sm:mb-14"
+      >
+        <p className="mb-3 text-[10px] uppercase tracking-[0.32em] text-gold-dark sm:text-xs">WRISTWATCH.UZ — COLLECTION</p>
+        <h1 className="mb-4 font-display text-[clamp(3rem,8vw,5.75rem)] leading-[.96] sm:text-6xl">{t('catalog.title')}</h1>
+        <p className="mx-auto max-w-md text-[15px] leading-relaxed text-mute">{t('catalog.subtitle')}</p>
       </motion.div>
 
       <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          maxLength={80}
           placeholder={t('catalog.search')}
           aria-label={t('catalog.search')}
-          className="w-full rounded-full border border-ink/15 bg-transparent px-5 py-3 text-sm outline-none transition-colors focus:border-gold lg:w-72"
+          className="min-h-12 w-full rounded-full border border-ink/15 bg-white/35 px-5 py-3 text-sm outline-none backdrop-blur-sm transition-[border-color,box-shadow] focus:border-gold focus:shadow-[0_0_0_4px_rgba(184,146,74,.08)] lg:w-72"
         />
         <div className="flex flex-wrap gap-2">
           <button
@@ -178,11 +185,11 @@ export default function Catalog() {
       )}
 
       {loading ? (
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-8 lg:grid-cols-4">
+        <motion.div layout className="grid grid-cols-2 gap-x-3 gap-y-10 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-4 lg:gap-x-8">
           {Array.from({ length: 8 }).map((_, i) => (
             <Skeleton key={i} />
           ))}
-        </div>
+        </motion.div>
       ) : failed ? (
         <div className="py-28 text-center">
           <p className="mb-5 text-mute">{t('product.err_generic')}</p>
@@ -209,11 +216,11 @@ export default function Catalog() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-8 lg:grid-cols-4">
+          <motion.div layout className="grid grid-cols-2 gap-x-3 gap-y-10 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-4 lg:gap-x-8">
             {filtered.slice(0, limit).map((p, i) => (
               <ProductCard key={p.id} product={p} index={i} />
             ))}
-          </div>
+          </motion.div>
           {filtered.length > limit && (
             <div className="mt-14 text-center">
               <button onClick={() => setLimit((l) => l + 24)} className="rounded-full border border-gold px-9 py-3.5 text-sm uppercase tracking-widest2 text-gold-dark transition-all duration-500 hover:bg-gold hover:text-ivory">

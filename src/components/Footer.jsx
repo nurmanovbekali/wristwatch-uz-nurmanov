@@ -8,7 +8,7 @@ export default function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="mt-16 bg-graphite text-ivory/80 sm:mt-24">
+    <footer className="mt-16 bg-graphite pb-[calc(5rem+env(safe-area-inset-bottom))] text-ivory/80 sm:mt-24 lg:pb-0">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-3 sm:gap-10 sm:px-6 sm:py-14 lg:px-8">
         <div>
           <div className="mb-3 flex items-center gap-2.5">

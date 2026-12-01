@@ -134,7 +134,7 @@ export default function About() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.06 }}
-                className="border border-gold/40 text-gold-dark px-5 py-2.5 rounded-full text-sm sm:text-base font-display"
+                className="rounded-full border border-gold/35 px-5 py-2.5 font-display text-sm text-gold-dark transition-[transform,border-color,background] duration-500 hover:-translate-y-1 hover:border-gold hover:bg-gold/5 sm:text-base"
               >
                 {v}
               </motion.span>
@@ -157,7 +157,7 @@ export default function About() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="flex gap-4"
+                className="ww-care-line flex gap-4"
               >
                 <div className="flex-shrink-0 h-10 w-10 rounded-full bg-ink text-ivory flex items-center justify-center font-display text-lg">
                   {n}

@@ -62,6 +62,7 @@ export default function LiveClock({ className = '' }) {
       animate={reduceMotion ? undefined : { y: [0, -7, 0] }}
       transition={reduceMotion ? undefined : { duration: 8, repeat: Infinity, ease: 'easeInOut' }}
     >
+      <span className="ww-still-aura" aria-hidden="true" />
       <svg
         viewBox="0 0 400 400"
         className="h-full w-full overflow-visible"
